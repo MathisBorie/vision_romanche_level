@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -137,15 +138,16 @@ def mesurer(brut: bytes):
     photo, retrait = ouvrir(), 0
     if photo.size == (1920, 2560):                           # ancien mode portrait : même cadrage que le modèle
         photo, retrait = photo.convert("RGB").crop((0, 807, 1919, 2560)), 807
-    if ne.trop_sombre(photo):                                # nuit : les modèles répondent n'importe quoi
+    if all(ne.trop_sombre(photo, me) for me, _, _ in MODELES):  # nuit : les modèles répondent n'importe quoi
         return photo, [{"methode": me, "nom": n, "couleur": c, "niveau_px": None, "hauteur_m": None}
                        for me, n, c in MODELES], None
     decalage = ne.decalage_camera(photo if retrait else ouvrir())
     mesures = []
     for methode, nom, couleur in MODELES:
         y = ne.mesurer_niveau(ouvrir(), methode=methode) - retrait
-        mesures.append({"methode": methode, "nom": nom, "couleur": couleur, "niveau_px": y,
-                        "hauteur_m": ne.en_metres_depuis_px(y - decalage)})
+        sombre = math.isnan(y)                               # crépuscule : trop sombre pour ce modèle
+        mesures.append({"methode": methode, "nom": nom, "couleur": couleur, "niveau_px": None if sombre else y,
+                        "hauteur_m": None if sombre else ne.en_metres_depuis_px(y - decalage)})
     return photo, mesures, decalage
 
 
@@ -165,7 +167,7 @@ def ecrire_historique(hist: Path, lignes: dict[str, str]):
 
 
 def ligne_csv(quand: datetime, mesures: list[dict], decalage: float | None, cle: str) -> str:
-    """Une ligne de historique.csv ; champs vides pour une photo de nuit."""
+    """Une ligne de historique.csv ; champ vide pour un modèle qui n'a pas mesuré (photo trop sombre)."""
     h = ",".join("" if m["hauteur_m"] is None else str(m["hauteur_m"]) for m in mesures)
     return f"{quand.isoformat()},{h},{'' if decalage is None else f'{decalage:.1f}'},{cle}"
 
@@ -183,7 +185,7 @@ def graphe(hist: Path, fichier: Path, maintenant: datetime):
         c = l.split(",")
         t = datetime.fromisoformat(c[0])
         if t >= debut and c[1]:                              # photos de nuit (champs vides) ignorées
-            points.append((t.astimezone(HEURE_LOCALE).replace(tzinfo=None), *map(float, c[1:4])))
+            points.append((t.astimezone(HEURE_LOCALE).replace(tzinfo=None), *(float(x) if x else float("nan") for x in c[1:4])))
     points.sort()
     coupes = []                                              # trou de plus de 2 h (la nuit) : on coupe le trait
     for p in points:
