@@ -66,7 +66,7 @@ ImageEntree = Union[str, Path, Image.Image, np.ndarray]
 ECHELLE = [(696.5, 1.8), (785.7, 1.5), (846.7, 1.0)]
 REFERENCE_CADRAGE = ICI / "reference_cadrage.png"   # zone fixe (mur, y < 800) de la référence, à 1/4
 S_CADRAGE, FIXE_Y1, LUM_MIN = 4, 800, 20
-LUMINOSITE_MIN = 60                             # photo de nuit : luminosité moyenne < 60 / 255 -> pas de mesure
+LUMINOSITE_MIN = {1: 60, 2: 10, 3: 10}          # luminosité moyenne (sur 255) en dessous de laquelle on ne mesure pas
 _CACHE: dict = {}                               # modèles déjà chargés (un seul chargement par session)
 
 
@@ -114,8 +114,9 @@ def mesurer_niveau(image: ImageEntree, methode: Literal[1, 2, 3] = 3,
     Returns:
         float: le niveau d'eau, en pixels depuis le haut de l'image fournie
         (ou en mètres si ``en_metres=True`` : plus grand = eau plus haute).
-        ``nan`` si la photo est prise de nuit (trop sombre, voir :func:`trop_sombre`) : les modèles
-        n'ont vu que des photos de jour et donneraient n'importe quoi (jusqu'à 4 m).
+        ``nan`` si la photo est trop sombre pour cette méthode (voir :func:`trop_sombre`) : de nuit,
+        les modèles donneraient n'importe quoi (jusqu'à 4 m). DINOv2 mesure encore bien au
+        crépuscule, SAM affiné aussi ; SAM sans entraînement non.
 
     Raises:
         ValueError: si ``methode`` n'est pas 1, 2 ou 3, ou si l'image n'a pas un format reconnu.
@@ -136,7 +137,7 @@ def mesurer_niveau(image: ImageEntree, methode: Literal[1, 2, 3] = 3,
     """
     if methode not in METHODES:
         raise ValueError(f"methode doit être 1, 2 ou 3 (reçu {methode!r}) : {METHODES}")
-    if trop_sombre(image):
+    if trop_sombre(image, methode):
         return float("nan")
     photo, jpeg = _ouvrir(image)
     haut = 0
@@ -154,16 +155,20 @@ def mesurer_niveau(image: ImageEntree, methode: Literal[1, 2, 3] = 3,
     return round(haut + float(y) * h / H0, 1)                # repère 1919 x 1753 -> repère de l'image
 
 
-def trop_sombre(image: ImageEntree) -> bool:
-    """``True`` si la photo est prise de nuit (luminosité moyenne < 60 sur 255).
+def trop_sombre(image: ImageEntree, methode: Literal[1, 2, 3] = 3) -> bool:
+    """``True`` si la photo est trop sombre pour la méthode donnée ; :func:`mesurer_niveau` renvoie alors ``nan``.
 
-    En journée les photos sont vers 130-160 ; la première photo du matin en hiver est vers 3.
-    :func:`mesurer_niveau` renvoie ``nan`` pour ces photos.
+    Luminosité moyenne de la photo, sur 255 : vers 130-160 en journée, 20-50 au crépuscule,
+    vers 3 de nuit (première photo du matin en hiver). Seuils (``LUMINOSITE_MIN``) :
+
+    - ``2`` et ``3`` (SAM affiné, DINOv2) : 10. Sur les 29 photos annotées à moins de 45, erreur
+      moyenne de 10 px pour les deux (comme en journée), 34 px au pire ;
+    - ``1`` (SAM sans entraînement) : 60. Sur ces mêmes photos il se trompe de 150 px en moyenne.
     """
     photo, jpeg = _ouvrir(image)                              # copie à part : ne décode pas l'image du modèle
     if jpeg:
         photo.draft("L", (photo.width // 8, photo.height // 8))
-    return ImageStat.Stat(photo.convert("L")).mean[0] < LUMINOSITE_MIN
+    return ImageStat.Stat(photo.convert("L")).mean[0] < LUMINOSITE_MIN[methode]
 
 
 def en_metres_depuis_px(niveau_ref_px: float) -> float:
