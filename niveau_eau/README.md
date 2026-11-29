@@ -18,7 +18,7 @@ pip install -r requirements.txt
 ```
 
 [`exemple.ipynb`](exemple.ipynb) : récupérer les photos avec l'API, mesurer le niveau, puis les 3 modèles
-sur les 5 derniers jours (le graphe de la page d'accueil). Une photo trop sombre donne `nan` (de nuit pour DINOv2, dès le crépuscule pour les deux SAM).
+sur les 5 derniers jours (le graphe de la page d'accueil). Une photo trop sombre donne `nan` (de nuit pour DINOv2 et SAM affiné, dès le crépuscule pour SAM sans entraînement).
 
 Les poids (250 Mo) se téléchargent tout seuls au premier appel depuis la
 [Release](https://github.com/MathisBorie/vision_romanche_level/releases/tag/modeles-v1).

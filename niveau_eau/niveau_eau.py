@@ -66,7 +66,7 @@ ImageEntree = Union[str, Path, Image.Image, np.ndarray]
 ECHELLE = [(696.5, 1.8), (785.7, 1.5), (846.7, 1.0)]
 REFERENCE_CADRAGE = ICI / "reference_cadrage.png"   # zone fixe (mur, y < 800) de la référence, à 1/4
 S_CADRAGE, FIXE_Y1, LUM_MIN = 4, 800, 20
-LUMINOSITE_MIN = {1: 60, 2: 60, 3: 10}          # luminosité moyenne (sur 255) en dessous de laquelle on ne mesure pas
+LUMINOSITE_MIN = {1: 60, 2: 10, 3: 10}          # luminosité moyenne (sur 255) en dessous de laquelle on ne mesure pas
 _CACHE: dict = {}                               # modèles déjà chargés (un seul chargement par session)
 
 
@@ -116,7 +116,7 @@ def mesurer_niveau(image: ImageEntree, methode: Literal[1, 2, 3] = 3,
         (ou en mètres si ``en_metres=True`` : plus grand = eau plus haute).
         ``nan`` si la photo est trop sombre pour cette méthode (voir :func:`trop_sombre`) : de nuit,
         les modèles donneraient n'importe quoi (jusqu'à 4 m). DINOv2 mesure encore bien au
-        crépuscule ; les deux SAM non.
+        crépuscule, SAM affiné aussi ; SAM sans entraînement non.
 
     Raises:
         ValueError: si ``methode`` n'est pas 1, 2 ou 3, ou si l'image n'a pas un format reconnu.
@@ -161,8 +161,9 @@ def trop_sombre(image: ImageEntree, methode: Literal[1, 2, 3] = 3) -> bool:
     Luminosité moyenne de la photo, sur 255 : vers 130-160 en journée, 20-50 au crépuscule,
     vers 3 de nuit (première photo du matin en hiver). Seuils (``LUMINOSITE_MIN``) :
 
-    - ``3`` (DINOv2) : 10. Au crépuscule il reste juste (0,1 px d'erreur sur une photo à 19) ;
-    - ``1`` et ``2`` (SAM) : 60. SAM sans entraînement donne 2,1 m au lieu de 0,85 m à 25.
+    - ``2`` et ``3`` (SAM affiné, DINOv2) : 10. Sur les 29 photos annotées à moins de 45, erreur
+      moyenne de 10 px pour les deux (comme en journée), 34 px au pire ;
+    - ``1`` (SAM sans entraînement) : 60. Sur ces mêmes photos il se trompe de 150 px en moyenne.
     """
     photo, jpeg = _ouvrir(image)                              # copie à part : ne décode pas l'image du modèle
     if jpeg:
