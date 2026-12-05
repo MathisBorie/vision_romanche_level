@@ -1,0 +1,20 @@
+{
+ "cle": "bedc879683e928ff20c28c072af7850d80342ebb29e4c6fd0d4f744b92c9e0d3.jpg",
+ "prise_utc": "2026-12-05T12:30:05.488455+00:00",
+ "decalage_camera_px": 0.7,
+ "mesures": {
+  "DINOv2": {
+   "hauteur_m": 1.02,
+   "niveau_px": 845.4
+  },
+  "SAM affiné": {
+   "hauteur_m": 1.01,
+   "niveau_px": 846.2
+  },
+  "SAM brut": {
+   "hauteur_m": 0.97,
+   "niveau_px": 851.0
+  }
+ },
+ "mis_a_jour_utc": "2026-12-05T12:41:06+00:00"
+}
