@@ -66,7 +66,7 @@ ImageEntree = Union[str, Path, Image.Image, np.ndarray]
 ECHELLE = [(696.5, 1.8), (785.7, 1.5), (846.7, 1.0)]
 REFERENCE_CADRAGE = ICI / "reference_cadrage.png"   # zone fixe (mur, y < 800) de la référence, à 1/4
 S_CADRAGE, FIXE_Y1, LUM_MIN = 4, 800, 20
-LUMINOSITE_MIN = {1: 60, 2: 10, 3: 10}          # luminosité moyenne (sur 255) en dessous de laquelle on ne mesure pas
+LUMINOSITE_MIN = {1: 60, 2: 15, 3: 10}          # luminosité moyenne (sur 255) en dessous de laquelle on ne mesure pas
 _CACHE: dict = {}                               # modèles déjà chargés (un seul chargement par session)
 
 
@@ -161,8 +161,9 @@ def trop_sombre(image: ImageEntree, methode: Literal[1, 2, 3] = 3) -> bool:
     Luminosité moyenne de la photo, sur 255 : vers 130-160 en journée, 20-50 au crépuscule,
     vers 3 de nuit (première photo du matin en hiver). Seuils (``LUMINOSITE_MIN``) :
 
-    - ``2`` et ``3`` (SAM affiné, DINOv2) : 10. Sur les 29 photos annotées à moins de 45, erreur
-      moyenne de 10 px pour les deux (comme en journée), 34 px au pire ;
+    - ``3`` (DINOv2) et ``2`` (SAM affiné) : 10 et 15. Sur les 29 photos annotées à moins de 45,
+      erreur moyenne de 10 px pour les deux, 34 px au pire ; mais à 10,7 (13/12/2026 6h30 UTC),
+      SAM affiné donne 3,1 m quand DINOv2 donne 0,83 m ;
     - ``1`` (SAM sans entraînement) : 60. Sur ces mêmes photos il se trompe de 150 px en moyenne.
     """
     photo, jpeg = _ouvrir(image)                              # copie à part : ne décode pas l'image du modèle

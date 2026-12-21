@@ -2,14 +2,19 @@
 
 Mesurer le niveau de la Romanche à Livet (Isère) à partir des photos d'une caméra fixe, prises toutes les
 15 minutes.
-## En direct
+
+## En direct (en pause)
+
+> **Caméra rangée pour l'hiver.** Elle a été retirée de la berge le 14/12/2026 : la dernière mesure date du
+> 13/12/2026 à 16h30, et c'est elle qui est affichée ci-dessous. Le direct reprendra quand la caméra sera
+> remise en place au printemps.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MathisBorie/vision_romanche_level/live/niveau_5j.png" alt="Hauteur d'eau mesurée par les 3 modèles sur les 5 derniers jours" width="720">
+  <img src=".github/direct_hiver/niveau_5j.png" alt="Hauteur d'eau mesurée par les 3 modèles du 9 au 13 décembre 2026" width="720">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MathisBorie/vision_romanche_level/live/niveau_live.jpg" alt="Dernière photo de la caméra et niveau d'eau mesuré" width="720">
+  <img src=".github/direct_hiver/niveau_live.jpg" alt="Dernière photo de la caméra avant l'hiver (13/12/2026 16h30) et niveau d'eau mesuré" width="720">
 </p>
 
 - **trait vert** : DINOv2
@@ -17,7 +22,7 @@ Mesurer le niveau de la Romanche à Livet (Isère) à partir des photos d'une ca
 - **trait rouge** : SAM sans entraînement
 - **pointillés blancs** : repères 1,0 / 1,5 / 1,8 m
 
-Mise à jour automatique · [relancer / réactiver](https://github.com/MathisBorie/vision_romanche_level/actions/workflows/niveau_live.yml) · [historique](https://github.com/MathisBorie/vision_romanche_level/blob/live/historique.csv)
+Mise à jour automatique arrêtée · [historique jusqu'au 13/12](.github/direct_hiver/historique.csv) · pour la reprise : réactiver le workflow [Niveau en direct](https://github.com/MathisBorie/vision_romanche_level/actions/workflows/niveau_live.yml) et remettre les liens des images vers la branche `live`
 
 ## Trois modèles disponibles
 
